@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e5a75">
+<title>مرجع الكهرباء — الكابل والقاطع</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-head">
+  <div class="brand">
+    <img src="icons/icon-96.png" alt="" class="brand-ico" width="34" height="34">
+    <div>
+      <h1>مرجع الكهرباء</h1>
+      <p>اختيار الكابل والقاطع + أسعار</p>
+    </div>
+  </div>
+  <span id="netBadge" class="badge">أوفلاين</span>
+</header>
+
+<main>
+
+  <!-- ============ الحاسبة ============ -->
+  <section id="tab-calc" class="tab-panel active">
+    <form id="calcForm" class="card" autocomplete="off">
+
+      <div class="field">
+        <label>الحمل</label>
+        <div class="row">
+          <input type="number" id="loadValue" inputmode="decimal" step="any" min="0" value="32" required>
+          <div class="seg" data-group="loadUnit">
+            <button type="button" data-v="A" class="on">أمبير</button>
+            <button type="button" data-v="kW">كيلووات</button>
+            <button type="button" data-v="kVA">ك.ف.أ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>نوع الحمل</label>
+        <div class="seg wide" data-group="loadType">
+          <button type="button" data-v="light" class="on">إضاءة</button>
+          <button type="button" data-v="motor">محرك</button>
+          <button type="button" data-v="board">لوحة/مخارج</button>
+        </div>
+        <p class="hint" id="loadTypeHint">إضاءة: معامل تصميم 1.00</p>
+      </div>
+
+      <div class="field">
+        <label>النظام</label>
+        <div class="row">
+          <div class="seg" data-group="phases">
+            <button type="button" data-v="1" class="on">فاز واحد</button>
+            <button type="button" data-v="3">ثلاثة فاز</button>
+          </div>
+          <div class="seg" data-group="voltage">
+            <button type="button" data-v="220" class="on">220 ف</button>
+            <button type="button" data-v="380">380 ف</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="length">طول الكابل (متر)</label>
+        <input type="number" id="length" inputmode="decimal" step="any" min="1" value="30" required>
+      </div>
+
+      <div class="field">
+        <label>طريقة التركيب</label>
+        <select id="install">
+          <option value="C">مكشوف على الحائط أو صينية — طريقة C</option>
+          <option value="E">في الهواء الطلق / سلم كابلات — طريقة E</option>
+          <option value="B2">داخل مواسير على الحائط — طريقة B2</option>
+          <option value="A2">داخل مواسير في حائط معزول — طريقة A2</option>
+          <option value="D1">مدفون داخل مواسير — طريقة D1</option>
+          <option value="D2">مدفون مباشرة في الأرض — طريقة D2</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>نوع الكابل</label>
+        <div class="seg wide" data-group="cableType">
+          <button type="button" data-v="multi" class="on">كابل متعدد الأوجه</button>
+          <button type="button" data-v="single">أسلاك مفردة</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>العزل والموصل</label>
+        <div class="row">
+          <div class="seg" data-group="insulation">
+            <button type="button" data-v="pvc" class="on">PVC</button>
+            <button type="button" data-v="xlpe">XLPE</button>
+          </div>
+          <div class="seg" data-group="material">
+            <button type="button" data-v="cu" class="on">نحاس</button>
+            <button type="button" data-v="al">ألومنيوم</button>
+          </div>
+        </div>
+      </div>
+
+      <details class="adv">
+        <summary>معاملات التصحيح والحدود</summary>
+        <div class="field">
+          <label for="ambient">درجة حرارة الجو (°م)</label>
+          <input type="number" id="ambient" inputmode="numeric" step="1" value="30">
+        </div>
+        <div class="field">
+          <label for="circuits">عدد الدوائر في نفس المسار</label>
+          <input type="number" id="circuits" inputmode="numeric" step="1" min="1" max="9" value="1">
+        </div>
+        <div class="field" id="arrField" hidden>
+          <label for="arrangement">شكل التجميع</label>
+          <select id="arrangement">
+            <option value="2">صف واحد على حائط/صينية مصمتة</option>
+            <option value="4">صف واحد على صينية مثقبة</option>
+            <option value="5">سلم كابلات أو كلابات</option>
+            <option value="3">أسفل سقف خشبي</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pf">معامل القدرة cos φ</label>
+          <input type="number" id="pf" inputmode="decimal" step="0.01" min="0.5" max="1" value="0.9">
+        </div>
+        <div class="field">
+          <label for="vdropLimit">أقصى هبوط جهد مسموح %</label>
+          <div class="seg wide" data-group="vdrop">
+            <button type="button" data-v="3" class="on">3% إضاءة</button>
+            <button type="button" data-v="5">5% قدرة</button>
+          </div>
+        </div>
+      </details>
+
+      <button type="submit" class="go">احسب</button>
+    </form>
+
+    <div id="result" class="card result" hidden></div>
+  </section>
+
+  <!-- ============ الجداول ============ -->
+  <section id="tab-tables" class="tab-panel">
+    <div class="card">
+      <div class="field">
+        <label>الجدول</label>
+        <div class="seg wide" data-group="tIns">
+          <button type="button" data-v="pvc" class="on">PVC 70°</button>
+          <button type="button" data-v="xlpe">XLPE 90°</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>عدد الموصلات المحمّلة</label>
+        <div class="seg wide" data-group="tLoad">
+          <button type="button" data-v="3" class="on">3 موصلات</button>
+          <button type="button" data-v="2">2 موصل</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>الموصل</label>
+        <div class="seg wide" data-group="tMat">
+          <button type="button" data-v="cu" class="on">نحاس</button>
+          <button type="button" data-v="al">ألومنيوم</button>
+        </div>
+      </div>
+      <p class="hint" id="tableRef"></p>
+    </div>
+    <div class="card scroll-x">
+      <table id="ampTable" class="data-table"></table>
+    </div>
+    <div class="card">
+      <h3>معاملات التصحيح</h3>
+      <div class="field">
+        <label>حرارة الهواء — B.52.14</label>
+        <div class="scroll-x"><table id="tempTable" class="data-table small"></table></div>
+      </div>
+      <div class="field">
+        <label>تجميع الدوائر في الهواء — B.52.17</label>
+        <div class="scroll-x"><table id="groupTable" class="data-table small"></table></div>
+      </div>
+      <p class="note">الجداول المدفونة تحتاج معاملات تجميع من B.52.18 حتى B.52.20، وهي غير مدرجة هنا. لو الكابل مدفون وأكتر من دائرة في نفس المسار، خد المعامل من الكود.</p>
+    </div>
+  </section>
+
+  <!-- ============ الأسعار ============ -->
+  <section id="tab-prices" class="tab-panel">
+    <div class="card price-head">
+      <div class="updated">
+        <span class="dot"></span>
+        <div>
+          <strong>آخر تحديث للأسعار: 13 ديسمبر 2026</strong>
+          <p>كل سعر جنبه مصدره وتاريخه. الأسعار استرشادية — بيتأكد السعر النهائي من المورد قبل الشراء.</p>
+        </div>
+      </div>
+      <div class="seg wide" data-group="pCat">
+        <button type="button" data-v="all" class="on">الكل</button>
+        <button type="button" data-v="cable">كابلات</button>
+        <button type="button" data-v="breaker">قواطع</button>
+      </div>
+      <div class="chips" id="brandChips"></div>
+    </div>
+    <div id="priceList"></div>
+  </section>
+
+  <!-- ============ المعلومات ============ -->
+  <section id="tab-about" class="tab-panel">
+    <div class="card">
+      <h3>المصادر</h3>
+      <ul class="src" id="srcList"></ul>
+    </div>
+    <div class="card warn-card">
+      <h3>قبل ما تعتمد أي رقم</h3>
+      <ul class="ticks">
+        <li>الجداول مبنية على IEC 60364-5-52. الكود المصري للتمديدات مبني على نفس الأساس — راجع نسخة الكود المعتمدة في مشروعك.</li>
+        <li>الحاسبة بتفترض كابل نحاس/ألومنيوم قياسي ودرجة حرارة تشغيل 70° لـ PVC و 90° لـ XLPE.</li>
+        <li>ما فيهاش حساب قصر الدائرة ولا تنسيق الحمايات بين اللوحات. ده شغل المهندس المسؤول.</li>
+        <li>الأحمال الحثية الكبيرة (موتورات فوق 15 ك.و) تحتاج حساب تيار بدء وتيار قصر منفصل.</li>
+        <li>الأسعار استرشادية ومتغيرة — السعر النهائي من عرض سعر المورد.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>عن التطبيق</h3>
+      <p class="note">نسخة <span id="ver"></span> — يشتغل أوفلاين بعد أول فتح. تقدر تضيفه للشاشة الرئيسية من قائمة المتصفح.</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar">
+  <button data-tab="calc" class="on"><span>حاسبة</span></button>
+  <button data-tab="tables"><span>جداول</span></button>
+  <button data-tab="prices"><span>أسعار</span></button>
+  <button data-tab="about"><span>معلومات</span></button>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
